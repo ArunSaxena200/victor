@@ -50,6 +50,9 @@ writing code in any subdirectory.
   `tokens_per_sec`, `gpu_hours_rate_usd`, `estimated_cost_per_million_tokens_usd`.
   Use these exact names in any `metrics.jsonl` entries touching throughput
   or cost.
+- Confirmed eval metric names (proposed by Victor-Eval): `perplexity`,
+  `accuracy`, `recall_accuracy` (the last already established above for
+  needle-in-haystack/recall-style tasks).
 - Phase gate results (the go/no-go decision at the end of each phase) get
   written to `victor/docs/PROJECT.md`'s roadmap section or a linked
   phase-report doc, not left only in a run folder.
