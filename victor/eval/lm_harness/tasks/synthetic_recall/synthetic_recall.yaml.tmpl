@@ -1,0 +1,26 @@
+## Template for a local, no-download lm-eval task.
+##
+## `{DATA_FILE}` is substituted with an absolute path to data.jsonl at
+## run time (see scripts/run_lm_harness_smoke.py) because lm-eval resolves
+## dataset_kwargs.data_files relative to the *current working directory*,
+## not this file's location, so a hardcoded relative path would not be
+## portable across machines/invocation directories.
+##
+## All data is entirely fictional/synthetic (made-up "vault access codes"),
+## purpose-built for harness testing -- not a real-world fact dataset.
+task: synthetic_recall
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    test: "{DATA_FILE}"
+test_split: test
+output_type: multiple_choice
+doc_to_text: "{{context}}"
+doc_to_target: "{{answer_index}}"
+doc_to_choice: "{{choices}}"
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

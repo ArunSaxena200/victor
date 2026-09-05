@@ -1,0 +1,72 @@
+# FSDP config template — Phase 1 scale (~125M params), single node, up to
+# 8 GPUs. This is the default/example config for Phase 1 and is within the
+# 1 node / 8 GPU limit that does NOT require extra human approval to load
+# (victor/infra/config/loader.py enforces this: it raises
+# RequiresHumanApprovalError if num_nodes/gpus_per_node ever exceed this
+# range without an explicit approval flag — see
+# victor/infra/configs/fsdp/phase2_multi_node_EXAMPLE_REQUIRES_APPROVAL.yaml).
+#
+# This file only configures training *infra*. Model architecture
+# hyperparameters (layers, hidden size, MC memory settings, etc.) belong
+# in Victor-Model's own config section — see the `model:` placeholder
+# below, which this loader passes through untouched via
+# TrainingInfraConfig.extra.
+#
+# Launch (once Victor-Model's train.py exists and consumes this schema):
+#   torchrun --standalone --nproc_per_node=8 train.py \
+#       --config victor/infra/configs/fsdp/phase1_single_node.yaml
+#
+# NOT YET RUN: this config has not been exercised against a real
+# multi-GPU job (no GPUs available in this sandbox). Validate with
+# `torchrun --nproc_per_node=2` on 2 local GPUs (or CPU `--nproc_per_node=2`
+# with `gloo` backend for a smoke test of the launch mechanics only)
+# before trusting it on real 8xGPU hardware.
+
+run:
+  phase: phase1
+  model_name: mc125m
+  param_count: 125m
+  date: "20260905"       # update to the actual run date
+  description: baseline-vs-mc
+
+distributed:
+  backend: fsdp
+  num_nodes: 1
+  gpus_per_node: 8        # reduce to match actual hardware (e.g. 1, 2, 4)
+  human_approved_multi_node: false  # leave false: this config is within the no-approval-needed range
+  sharding_strategy: FULL_SHARD     # torch.distributed.fsdp.ShardingStrategy
+  mixed_precision: bf16             # bf16 preferred on A100/H100-class GPUs; use fp16 on older hardware
+  activation_checkpointing: true
+  cpu_offload: false                # not needed at 125M; consider true only if OOM on small GPUs
+  # auto_wrap_policy: wrap by transformer/RNN block class. Fill in the
+  # actual block class name Victor-Model exposes, e.g.:
+  #   functools.partial(transformer_auto_wrap_policy, transformer_layer_cls={MCBlock})
+
+checkpoint:
+  checkpoint_dir: runs/phase1_mc125m_125m_20260905_baseline-vs-mc/checkpoints
+  save_every_n_steps: 500
+  keep_last_n: 3
+  save_optimizer_state: true
+
+wandb:
+  project: victor-mc
+  entity: null            # PLACEHOLDER — set to the real W&B entity/team before first real (online) use
+  mode: offline            # "online" once WANDB_API_KEY + entity are set; "disabled" for a pure local smoke test
+  tags: [phase1, fsdp, 125m]
+
+cost:
+  gpu_type: "PLACEHOLDER (e.g. A100-80GB)"   # fill in the actual GPU type used
+  num_gpus: 8
+  dollars_per_gpu_hour: 2.00   # PLACEHOLDER — NOT a real quoted price, see victor/infra/telemetry/cost_throughput.py
+
+train:
+  micro_batch_size: 8
+  gradient_accumulation_steps: 4
+  max_steps: 20000
+  lr: 3.0e-4
+  warmup_steps: 500
+  seq_len: 2048
+
+# model:
+#   (Victor-Model's architecture config goes here; this loader passes it
+#   through unmodified as TrainingInfraConfig.extra["model"].)

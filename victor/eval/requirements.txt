@@ -1,0 +1,19 @@
+# Core (required for everything in victor/eval except lm_harness/):
+torch>=2.2
+pyyaml>=6.0
+pytest>=7.0
+tiktoken>=0.7  # GPT-2 BPE for tasks/ruler_qa.py's real-corpus QA task
+
+# Optional (required only for victor/eval/lm_harness/):
+# lm-eval pulls in transformers/datasets/etc. and, on Windows, includes
+# task YAML files with very long paths that can exceed MAX_PATH (260
+# chars) in a normal install location. See README.md "lm-evaluation-harness
+# setup" for the workaround this project used (a venv rooted at a short
+# path, e.g. C:\ev\.venv). Uncomment once installed in a suitable
+# environment:
+# lm-eval>=0.4
+
+# Optional (required only to *regenerate* tasks/ruler_qa/data/*.jsonl via
+# scripts/build_ruler_qa_data.py -- not needed to run the benchmark itself,
+# since the extracted JSONL files are checked into the repo):
+# datasets>=2.16

@@ -1,0 +1,54 @@
+{
+  "docs_seen": 39985,
+  "docs_kept": 39977,
+  "duplicate_docs_dropped": 2,
+  "short_docs_dropped": 6,
+  "total_tokens": 27998874,
+  "total_chars": 123509793,
+  "avg_tokens_per_doc": 700.3745653750907,
+  "avg_chars_per_token": 4.411241430637532,
+  "vocab_size": 50257,
+  "tokenizer_encoding": "gpt2",
+  "bytes_fetched_over_http": 89240708,
+  "http_requests": 44,
+  "shards_opened": 2,
+  "row_groups_read": 40,
+  "per_shard": [
+    {
+      "shard_index": 0,
+      "row_groups_read": 20,
+      "shard_total_row_groups": 1049,
+      "shard_size_bytes": 2147292183,
+      "bytes_fetched_this_shard_open": 44836949
+    },
+    {
+      "shard_index": 1,
+      "row_groups_read": 20,
+      "shard_total_row_groups": 1047,
+      "shard_size_bytes": 2146714409,
+      "bytes_fetched_this_shard_open": 44403759
+    }
+  ],
+  "elapsed_seconds": 40.1999831199646,
+  "source": {
+    "repo_id": "HuggingFaceFW/fineweb",
+    "subset": "sample-10BT",
+    "revision": "main",
+    "shard_indices": [
+      0,
+      1
+    ],
+    "license": "ODC-BY-1.0"
+  },
+  "download": {
+    "max_row_groups_per_shard": 20,
+    "max_docs_total": 40000,
+    "columns": [
+      "text",
+      "id",
+      "url"
+    ],
+    "output_dir": "samples/raw",
+    "raw_filename": "fineweb_sample.jsonl"
+  }
+}

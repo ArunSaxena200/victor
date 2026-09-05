@@ -1,0 +1,39 @@
+source:
+  repo_id: HuggingFaceFW/fineweb
+  subset: sample-10BT
+  revision: main
+  shard_indices:
+  - 0
+  - 1
+  license: ODC-BY-1.0
+download:
+  max_row_groups_per_shard: 20
+  max_docs_total: 40000
+  columns:
+  - text
+  - id
+  - url
+  output_dir: samples/raw
+  raw_filename: fineweb_sample.jsonl
+tokenizer:
+  encoding_name: gpt2
+tokenize:
+  output_dir: samples/tokens
+  tokens_filename: fineweb_sample.bin
+  offsets_filename: fineweb_sample_doc_offsets.npy
+  stats_filename: fineweb_sample_stats.json
+curriculum:
+  stages:
+  - name: short
+    min_len: 64
+    max_len: 128
+    samples: 2000
+  - name: medium
+    min_len: 128
+    max_len: 384
+    samples: 2000
+  - name: long
+    min_len: 384
+    max_len: 1024
+    samples: null
+seed: 0

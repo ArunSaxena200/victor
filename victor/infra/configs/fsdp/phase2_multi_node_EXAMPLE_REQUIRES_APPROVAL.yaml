@@ -1,0 +1,69 @@
+# ============================================================================
+#  REQUIRES HUMAN APPROVAL BEFORE USE — DO NOT LAUNCH ANYTHING FROM THIS FILE
+# ============================================================================
+#
+# This is an EXAMPLE ONLY of how the Phase 2 (350M-1B param) FSDP config
+# might need to scale beyond 1 node / 8 GPUs. It is not a real launch plan.
+#
+# Per victor/docs/PROJECT.md's Spend Rule ("No cloud compute spend ... above
+# a few GB happens without explicit sign-off from the project lead") and the
+# Victor-Infra brief ("flag anything requiring more than 1 node/8 GPUs for
+# human approval"):
+#
+#   - Do NOT provision, rent, or launch any cluster/nodes/GPUs from this
+#     file, under any circumstances, without the project lead's explicit
+#     sign-off on THIS SPECIFIC config (topology, GPU type, expected
+#     duration, and estimated cost).
+#   - victor/infra/config/loader.py enforces this in code, not just in this
+#     comment: loading this file raises RequiresHumanApprovalError because
+#     num_nodes > 1, as long as `distributed.human_approved_multi_node`
+#     stays `false`. Only a human, after actually approving this specific
+#     config, should ever flip that to `true` -- and only in a copy made
+#     for that approved run, not by editing this template in place.
+#   - Before asking for approval, compute the estimated cost using
+#     victor/infra/telemetry/cost_throughput.py with a REAL $/GPU-hour number
+#     (the `dollars_per_gpu_hour` below is a placeholder) and an estimated
+#     wall-clock duration, and present that estimate alongside the request.
+#
+# Whether Phase 2 (350M-1B params) actually needs >8 GPUs at all depends on
+# the final param count and available per-GPU memory -- a 350M model may
+# still fit comfortably in a single 8xGPU node with FSDP; this template is
+# for the higher end of that range (~1B) or if per-GPU memory is limited.
+# See victor/infra/configs/README.md "Scaling to Phase 2" for the concrete
+# deltas from the Phase 1 config.
+
+run:
+  phase: phase2
+  model_name: mc1b
+  param_count: 1b
+  date: "00000000"       # PLACEHOLDER: set to the real approved run's date
+  description: EXAMPLE-scaled-ablation-multi-node
+
+distributed:
+  backend: fsdp
+  num_nodes: 4                       # >1 node -- HUMAN APPROVAL REQUIRED
+  gpus_per_node: 8
+  human_approved_multi_node: false   # DO NOT set true without actual project-lead sign-off on this exact config
+  sharding_strategy: HYBRID_SHARD    # shard within a node, replicate across nodes -- reduces cross-node traffic
+  mixed_precision: bf16
+  activation_checkpointing: true
+  cpu_offload: false
+
+checkpoint:
+  checkpoint_dir: runs/phase2_mc1b_1b_00000000_EXAMPLE-scaled-ablation-multi-node/checkpoints
+  save_every_n_steps: 250   # more frequent than Phase 1: a 32-GPU multi-node job has a much higher
+                             # cost-per-hour of lost progress if a node fails
+  keep_last_n: 3
+  save_optimizer_state: true
+
+wandb:
+  project: victor-mc
+  entity: null
+  mode: offline
+  tags: [phase2, fsdp, 1b, multi-node, EXAMPLE]
+
+cost:
+  gpu_type: "PLACEHOLDER (e.g. A100-80GB / H100-80GB)"
+  num_gpus: 32     # 4 nodes x 8 GPUs -- get an ACTUAL cost estimate (num_gpus x real $/GPU-hr x est. hours)
+                    # before requesting approval, using victor/infra/telemetry/cost_throughput.py
+  dollars_per_gpu_hour: 2.00   # PLACEHOLDER -- NOT a real quoted price

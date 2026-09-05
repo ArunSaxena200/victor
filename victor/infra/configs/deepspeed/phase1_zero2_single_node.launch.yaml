@@ -1,0 +1,53 @@
+# DeepSpeed launch/topology config — Phase 1 scale (~125M params), single
+# node, up to 8 GPUs. Uses the same shared infra schema as the FSDP
+# example (victor/infra/config/schema.py); the actual DeepSpeed ZeRO/
+# optimizer/scheduler settings live in the sibling
+# phase1_zero2_single_node.json (DeepSpeed's native config format).
+#
+# This is within the 1 node / 8 GPU limit and does NOT require extra
+# human approval to load.
+#
+# Launch (once Victor-Model's train.py exists and consumes this schema):
+#   deepspeed --num_gpus=8 train.py \
+#       --config victor/infra/configs/deepspeed/phase1_zero2_single_node.launch.yaml \
+#       --deepspeed_config victor/infra/configs/deepspeed/phase1_zero2_single_node.json
+#
+# NOT YET RUN against real multi-GPU hardware.
+
+run:
+  phase: phase1
+  model_name: mc125m
+  param_count: 125m
+  date: "20260905"
+  description: baseline-vs-mc-deepspeed
+
+distributed:
+  backend: deepspeed
+  num_nodes: 1
+  gpus_per_node: 8
+  human_approved_multi_node: false
+  mixed_precision: bf16
+  activation_checkpointing: true
+  cpu_offload: false
+  deepspeed_config_path: victor/infra/configs/deepspeed/phase1_zero2_single_node.json
+
+checkpoint:
+  # Prefer DeepSpeed's own save_checkpoint/load_checkpoint for the
+  # ZeRO-partitioned optimizer state; victor.infra.checkpoint.CheckpointManager
+  # can still be used for auxiliary state (RNG, step bookkeeping, custom
+  # extras) alongside it. See victor/infra/README.md.
+  checkpoint_dir: runs/phase1_mc125m_125m_20260905_baseline-vs-mc-deepspeed/checkpoints
+  save_every_n_steps: 500
+  keep_last_n: 3
+  save_optimizer_state: true
+
+wandb:
+  project: victor-mc
+  entity: null   # PLACEHOLDER — set before first real (online) use
+  mode: offline
+  tags: [phase1, deepspeed, zero2, 125m]
+
+cost:
+  gpu_type: "PLACEHOLDER (e.g. A100-80GB)"
+  num_gpus: 8
+  dollars_per_gpu_hour: 2.00   # PLACEHOLDER — see victor/infra/telemetry/cost_throughput.py

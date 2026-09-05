@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.mypy_cache/
+
+# Large data artifacts produced by scripts/build_sample.py. These are
+# regenerable from samples/config.yaml (which IS tracked) by re-running
+# `python scripts/build_sample.py`; committing the raw text / binary token
+# shards themselves would bloat the git history for no benefit. Small,
+# human-readable outputs (config.yaml, stats.json, spot_check_report.md)
+# are tracked so the sample's provenance and reported numbers are visible
+# in the repo without re-downloading anything.
+samples/raw/*.jsonl
+samples/tokens/*.bin
+samples/tokens/*.npy

@@ -1,0 +1,14 @@
+phase: phase0
+task: all_smoke
+model:
+  name: dummy_models
+  architecture: multiple
+  params: toy
+  checkpoint_path: null
+seq_lengths:
+- 16
+- 32
+seed: 0
+short_desc: full-harness-smoketest
+date: '20260905'
+extra: {}

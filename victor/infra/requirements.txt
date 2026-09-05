@@ -1,0 +1,25 @@
+# Runtime dependencies for victor/infra.
+#
+# torch is pinned loosely to a CPU-testable range; on real training
+# hardware, install the CUDA build matching the cluster's driver/CUDA
+# version instead of the default PyPI wheel (see
+# https://pytorch.org/get-started/locally/).
+torch>=2.2
+
+pyyaml>=6.0
+
+# Optional at import time (victor/infra/telemetry/wandb_logger.py falls back
+# to local-only JSONL logging if this isn't installed) but required for
+# any real W&B run.
+wandb>=0.16
+
+# DeepSpeed is only needed if using the DeepSpeed configs/backend instead
+# of FSDP. Not installed/tested in this sandbox (Linux-oriented package,
+# limited Windows support) -- install on the actual Linux training
+# hardware.
+deepspeed>=0.14; sys_platform != "win32"
+
+numpy>=1.24
+
+# Dev/test only, not needed to use the library at training time.
+pytest>=7.4
