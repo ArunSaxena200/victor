@@ -21,10 +21,13 @@ writing code in any subdirectory.
   code. Do not introduce a second deep learning framework (e.g. JAX,
   TensorFlow) without project-lead sign-off — the four agents' outputs
   must interoperate, and mixed frameworks break that.
-- Config via a single structured format across subdirectories (e.g. YAML
-  or a shared `dataclass`-based config module) — the exact mechanism is
-  Victor-Model/Victor-Infra's call, but whichever is chosen must be reused
-  by `data/` and `eval/` rather than each subdirectory inventing its own.
+- **Confirmed config mechanism: `dataclass`-backed config objects, loaded
+  from/to YAML.** Victor-Model, Victor-Data, and Victor-Infra independently
+  converged on this pattern; Victor-Eval should follow it too rather than
+  inventing a fourth. Each subdirectory may define its own dataclasses for
+  its own concerns, but the load/dump mechanism (plain YAML files read into
+  typed dataclasses) should be consistent so configs are easy to read and
+  diff across the whole project.
 
 ## Experiment Logging & Naming
 
@@ -43,6 +46,10 @@ writing code in any subdirectory.
   outputs (e.g. always `recall_accuracy`, never a mix of `recall_acc` /
   `recall_accuracy` / `acc_recall` across agents). If a new metric is
   introduced, document it in this file.
+- Confirmed infra/telemetry metric names (proposed by Victor-Infra):
+  `tokens_per_sec`, `gpu_hours_rate_usd`, `estimated_cost_per_million_tokens_usd`.
+  Use these exact names in any `metrics.jsonl` entries touching throughput
+  or cost.
 - Phase gate results (the go/no-go decision at the end of each phase) get
   written to `victor/docs/PROJECT.md`'s roadmap section or a linked
   phase-report doc, not left only in a run folder.
