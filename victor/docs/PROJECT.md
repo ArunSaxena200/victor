@@ -48,10 +48,10 @@ plans and wait for approval rather than executing them.
 This project is split across four implementation agents, each owning one
 subdirectory:
 
-- **Victor-Model** → `/project/model`
-- **Victor-Data** → `/project/data`
-- **Victor-Eval** → `/project/eval`
-- **Victor-Infra** → `/project/infra`
+- **Victor-Model** → `/victor/model`
+- **Victor-Data** → `/victor/data`
+- **Victor-Eval** → `/victor/eval`
+- **Victor-Infra** → `/victor/infra`
 
 See [`CONVENTIONS.md`](./CONVENTIONS.md) for the shared standards these
 agents must follow so their output is compatible.

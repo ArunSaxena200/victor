@@ -44,7 +44,7 @@ writing code in any subdirectory.
   `recall_accuracy` / `acc_recall` across agents). If a new metric is
   introduced, document it in this file.
 - Phase gate results (the go/no-go decision at the end of each phase) get
-  written to `project/docs/PROJECT.md`'s roadmap section or a linked
+  written to `victor/docs/PROJECT.md`'s roadmap section or a linked
   phase-report doc, not left only in a run folder.
 
 ## Cross-Agent Interfaces
