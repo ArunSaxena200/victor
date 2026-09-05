@@ -54,4 +54,5 @@ subdirectory:
 - **Victor-Infra** → `/victor/infra`
 
 See [`CONVENTIONS.md`](./CONVENTIONS.md) for the shared standards these
-agents must follow so their output is compatible.
+agents must follow so their output is compatible, and
+[`agents/`](./agents/) for each agent's full brief.
