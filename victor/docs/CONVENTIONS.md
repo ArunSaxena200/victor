@@ -52,7 +52,8 @@ writing code in any subdirectory.
   or cost.
 - Confirmed eval metric names (proposed by Victor-Eval): `perplexity`,
   `accuracy`, `recall_accuracy` (the last already established above for
-  needle-in-haystack/recall-style tasks).
+  needle-in-haystack/recall-style tasks), and `f1` (SQuAD-style token
+  overlap F1, for real-corpus QA tasks like `ruler_qa`).
 - Phase gate results (the go/no-go decision at the end of each phase) get
   written to `victor/docs/PROJECT.md`'s roadmap section or a linked
   phase-report doc, not left only in a run folder.
