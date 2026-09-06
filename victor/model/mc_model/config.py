@@ -133,7 +133,10 @@ class ModelConfig:
     only need to set the top-level fields.
     """
 
-    vocab_size: int = 256
+    vocab_size: int = 50257
+    """Defaults to GPT-2 BPE's vocab size (tiktoken 'gpt2' encoding) to match
+    Victor-Data's tokenizer (victor/data/mc_data/tokenizer.py) out of the
+    box; override freely for small/synthetic tests."""
     embed_dim: int = 64
     hidden_size: int = 128
     use_mc: bool = True

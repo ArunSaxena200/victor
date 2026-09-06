@@ -1,0 +1,6 @@
+{"model": "mc-gru-tiny (reloaded checkpoint)", "architecture": "mc", "task": "needle_haystack", "seq_len": 16, "metric_name": "recall_accuracy", "metric_value": 0.0, "n_samples": 8, "extra": {"vocab_size": 50257, "seed": 0}}
+{"model": "mc-gru-tiny (reloaded checkpoint)", "architecture": "mc", "task": "needle_haystack", "seq_len": 32, "metric_name": "recall_accuracy", "metric_value": 0.0, "n_samples": 8, "extra": {"vocab_size": 50257, "seed": 0}}
+{"model": "baseline-gru-tiny (untrained)", "architecture": "baseline_rnn", "task": "needle_haystack", "seq_len": 16, "metric_name": "recall_accuracy", "metric_value": 0.0, "n_samples": 8, "extra": {"vocab_size": 50257, "seed": 0}}
+{"model": "baseline-gru-tiny (untrained)", "architecture": "baseline_rnn", "task": "needle_haystack", "seq_len": 32, "metric_name": "recall_accuracy", "metric_value": 0.0, "n_samples": 8, "extra": {"vocab_size": 50257, "seed": 0}}
+{"model": "dummy_rnn", "architecture": "dummy_baseline_rnn", "task": "needle_haystack", "seq_len": 16, "metric_name": "recall_accuracy", "metric_value": 0.0, "n_samples": 8, "extra": {"vocab_size": 50257, "seed": 0}}
+{"model": "dummy_rnn", "architecture": "dummy_baseline_rnn", "task": "needle_haystack", "seq_len": 32, "metric_name": "recall_accuracy", "metric_value": 0.0, "n_samples": 8, "extra": {"vocab_size": 50257, "seed": 0}}

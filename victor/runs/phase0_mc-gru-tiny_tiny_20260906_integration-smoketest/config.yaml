@@ -1,0 +1,14 @@
+phase: phase0
+task: integration_smoke_test
+model:
+  name: mc-gru-tiny
+  architecture: mc
+  params: tiny
+  checkpoint_path: null
+seq_lengths:
+- 16
+- 32
+seed: 0
+short_desc: integration-smoketest
+date: '20260906'
+extra: {}

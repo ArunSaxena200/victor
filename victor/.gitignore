@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Checkpoint binaries under any runs/ directory (top-level victor/runs/ and
+# any subdirectory-local runs/ dirs) are regenerable by re-running the
+# script that produced them and would otherwise bloat git history. The
+# small, human-readable run artifacts (config.yaml, metrics.jsonl,
+# summary.md) are tracked as-is, matching the precedent set in
+# victor/data/.gitignore for that directory's own large/regenerable
+# artifacts.
+runs/**/checkpoints/
