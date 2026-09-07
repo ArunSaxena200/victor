@@ -1,0 +1,77 @@
+# Toy-scale example config for victor/scripts/run_phase1_training.py.
+#
+# This is deliberately tiny (small model, ~40 steps, existing small sample)
+# so it validates the orchestration correctly and finishes in seconds/minutes
+# on CPU. It is NOT a real Phase 1 run. To scale this up to a real run on a
+# provisioned GPU pod, at minimum change:
+#   - model.embed_dim / model.hidden_size: much larger (e.g. 768+) to reach
+#     a real parameter count -- see the "single-layer only" caveat in
+#     victor/model/README-equivalent docs/reports: current mc_model has no
+#     multi-layer stacking, so hitting e.g. 125M params means one very wide
+#     layer, not a proper multi-layer stack.
+#   - train.total_steps / train.tokens_path: point at a larger token sample
+#     (built via victor/data/scripts/build_sample.py with a larger
+#     download budget -- requires project-lead sign-off per PROJECT.md's
+#     spend rule before pulling more than a few GB).
+#   - wandb.mode: "online" (with a real WANDB_API_KEY / entity / project),
+#     or leave "offline"/"disabled" if you don't want real W&B tracking.
+#   - cost.dollars_per_gpu_hour / cost.gpu_type: the REAL quoted price for
+#     whatever GPU pod you rented -- the default here is an explicit
+#     placeholder (see victor/infra/telemetry/cost_throughput.py).
+#   - distributed.gpus_per_node / num_nodes: only if going beyond a single
+#     GPU -- anything over 1 node or 8 GPUs total is blocked by
+#     RequiresHumanApprovalError until distributed.human_approved_multi_node
+#     is explicitly set to true by the project lead.
+
+run:
+  phase: phase0
+  model_name: mc
+  param_count: 83m
+  date: "20260906"
+  description: gru-vs-baseline-toy
+
+distributed:
+  backend: none
+  num_nodes: 1
+  gpus_per_node: 1
+
+checkpoint:
+  save_every_n_steps: 20
+  keep_last_n: 2
+  save_optimizer_state: true
+
+wandb:
+  mode: disabled
+  local_runs_dir: victor/runs
+
+cost:
+  num_gpus: 1
+  gpu_type: UNSPECIFIED-PLACEHOLDER
+
+model:
+  vocab_size: 50257
+  embed_dim: 64
+  hidden_size: 64
+  use_mc: true
+  backbone:
+    backbone_type: gru
+    input_size: 64
+    hidden_size: 64
+  mc:
+    segment_len: 16
+    aggregation: gated_residual
+    checkpoint_final_partial_segment: true
+    max_checkpoints: null
+    top_k: null
+
+train:
+  tokens_path: victor/data/samples/tokens/fineweb_sample.bin
+  batch_size: 4
+  seq_len_min: 32
+  seq_len_max: 64
+  total_steps: 40
+  eval_interval: 20
+  eval_seq_lengths: [16, 32]
+  eval_n_samples: 8
+  learning_rate: 0.001
+  seed: 0
