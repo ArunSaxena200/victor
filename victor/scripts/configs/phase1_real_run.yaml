@@ -1,0 +1,68 @@
+# Real Phase 1 config, scaled up from phase1_training_toy_example.yaml
+# using the actual measured GPU throughput (Tesla T4, free Colab tier:
+# 1889.7 tokens/sec at hidden_size=768/seq_len=2048/batch_size=4 -- see
+# the benchmark_throughput.py run this was built from). Targets the
+# ~380M-token sample built via:
+#   python data/scripts/build_sample.py --max-row-groups-per-shard 300 --max-docs-total 700000 --shards 0 1
+#
+# Estimated wall-clock at the measured throughput: ~46,000 steps *
+# 8192 tokens/step / 1889.7 tokens/sec =~ 56 hours (~2.3 days) of actual
+# GPU time, split across multiple Colab sessions (checkpointing/resume
+# handles the disconnects -- see checkpoint.save_every_n_steps below).
+#
+# Update run.date to whatever day you actually launch this on -- it's
+# just a label for the run folder name, not load-bearing.
+
+run:
+  phase: phase1
+  model_name: victor
+  param_count: 83m
+  date: "20260907"
+  description: gru-vs-baseline-real1
+
+distributed:
+  backend: none
+  num_nodes: 1
+  gpus_per_node: 1
+
+checkpoint:
+  save_every_n_steps: 500
+  keep_last_n: 3
+  save_optimizer_state: true
+
+wandb:
+  mode: disabled
+  local_runs_dir: victor/runs
+
+cost:
+  num_gpus: 1
+  gpu_type: "Tesla T4 (Colab free tier)"
+  dollars_per_gpu_hour: 0.0
+
+model:
+  vocab_size: 50257
+  embed_dim: 768
+  hidden_size: 768
+  use_mc: true
+  backbone:
+    backbone_type: gru
+    input_size: 768
+    hidden_size: 768
+  mc:
+    segment_len: 256
+    aggregation: gated_residual
+    checkpoint_final_partial_segment: true
+    max_checkpoints: null
+    top_k: null
+
+train:
+  tokens_path: victor/data/samples/tokens/fineweb_sample.bin
+  batch_size: 4
+  seq_len_min: 2048
+  seq_len_max: 2048
+  total_steps: 46000
+  eval_interval: 2000
+  eval_seq_lengths: [64, 128, 256]
+  eval_n_samples: 16
+  learning_rate: 0.001
+  seed: 0
