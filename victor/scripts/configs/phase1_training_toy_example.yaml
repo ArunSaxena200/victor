@@ -25,8 +25,8 @@
 
 run:
   phase: phase0
-  model_name: mc
-  param_count: 6.5m
+  model_name: victor
+  param_count: 7m
   date: "20260906"
   description: gru-vs-baseline-toy
 

@@ -226,6 +226,17 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = load_infra_config(args.config)  # raises RequiresHumanApprovalError if unsafe
+    # WandbLogger resolves cfg.wandb.local_runs_dir relative to the CURRENT
+    # WORKING DIRECTORY, while everything else in this script resolves run
+    # paths relative to the repo root -- left as a relative path, this
+    # silently splits training-loss metrics (written by WandbLogger) from
+    # eval-comparison metrics (written by log_metrics() below) into two
+    # different directories depending on where the script happens to be
+    # launched from (e.g. `cd victor && python scripts/...` vs
+    # `python victor/scripts/...` from the repo root). Make it absolute
+    # once, up front, so every consumer agrees regardless of cwd.
+    if not Path(cfg.wandb.local_runs_dir).is_absolute():
+        cfg.wandb.local_runs_dir = str(_REPO_ROOT / cfg.wandb.local_runs_dir)
     model_config = parse_model_config(cfg)
     train_cfg = parse_train_config(cfg)
     baseline_config = dataclasses.replace(model_config, use_mc=False)
