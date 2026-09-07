@@ -294,7 +294,11 @@ def main() -> None:
 
     run_config_dict = {
         "run": dataclasses.asdict(cfg.run),
-        "model": dataclasses.asdict(model_config),
+        # model_config contains enum members (BackboneType/AggregationType)
+        # that yaml.safe_dump can't represent directly -- reuse the
+        # enum-normalizing round trip model_interface.py already
+        # established, rather than dataclasses.asdict's raw output.
+        "model": yaml.safe_load(model_config_to_yaml(model_config)),
         "train": dataclasses.asdict(train_cfg),
     }
     logger = WandbLogger(cfg.wandb, run_config=run_config_dict)
