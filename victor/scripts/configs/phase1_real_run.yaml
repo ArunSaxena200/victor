@@ -63,6 +63,6 @@ train:
   total_steps: 46000
   eval_interval: 2000
   eval_seq_lengths: [64, 128, 256]
-  eval_n_samples: 16
+  eval_n_samples: 128
   learning_rate: 0.001
   seed: 0

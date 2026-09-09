@@ -95,13 +95,16 @@ def score_batch(
     if len(seq_lens) != 1:
         raise ValueError("score_batch requires all examples to share one seq_len")
 
-    input_ids = torch.stack([e.input_ids for e in examples], dim=0)
+    device = next(model.parameters()).device
+    input_ids = torch.stack([e.input_ids for e in examples], dim=0).to(device)
     logits = model(input_ids)  # (batch, seq_len, vocab)
 
-    batch_idx = torch.arange(len(examples))
-    query_positions = torch.tensor([e.query_position for e in examples])
+    batch_idx = torch.arange(len(examples), device=device)
+    query_positions = torch.tensor(
+        [e.query_position for e in examples], device=device
+    )
     predicted = logits[batch_idx, query_positions, :].argmax(dim=-1)
-    target = torch.tensor([e.target_token for e in examples])
+    target = torch.tensor([e.target_token for e in examples], device=device)
 
     accuracy = (predicted == target).float().mean().item()
     return accuracy, len(examples)

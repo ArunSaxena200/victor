@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import json
 import sys
 from pathlib import Path
 
@@ -130,6 +131,31 @@ def resume_if_available(
     """
     resumed = ckpt_mgr.load_latest(model, optimizer)
     return resumed["step"] + 1 if resumed is not None else 0
+
+
+def load_prior_eval_records(run_dir: Path) -> list[ResultRecord]:
+    """Reloads ResultRecords already appended to run_dir/metrics.jsonl by a
+    prior (possibly crashed) invocation of this script, so a resumed run's
+    final summary/table covers eval history from every session, not just
+    this process's lifetime. metrics.jsonl intentionally mixes per-step
+    loss records (written every step by WandbLogger) with ResultRecord
+    rows (written by us, below) -- loss records lack ResultRecord's
+    required fields, so they're skipped rather than raising.
+    """
+    metrics_path = run_dir / "metrics.jsonl"
+    if not metrics_path.exists():
+        return []
+    records = []
+    with metrics_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            d = json.loads(line)
+            if "task" not in d or "metric_name" not in d:
+                continue
+            records.append(ResultRecord(**d))
+    return records
 
 
 def build_paired_dataloaders(
@@ -315,7 +341,7 @@ def main() -> None:
     logger = WandbLogger(cfg.wandb, run_config=run_config_dict)
     cost_tracker = ThroughputCostTracker(cfg.cost)
 
-    all_eval_records: list[ResultRecord] = []
+    all_eval_records: list[ResultRecord] = load_prior_eval_records(run_dir)
     final_loss_mc = float("nan")
     final_loss_baseline = float("nan")
 
@@ -371,15 +397,21 @@ def main() -> None:
 
             is_last_step = step == train_cfg.total_steps - 1
             if (step + 1) % train_cfg.eval_interval == 0 or is_last_step:
-                all_eval_records.extend(
-                    run_eval(
-                        mc_model_instance,
-                        baseline_model_instance,
-                        train_cfg,
-                        model_config.vocab_size,
-                        step + 1,
-                    )
+                new_eval_records = run_eval(
+                    mc_model_instance,
+                    baseline_model_instance,
+                    train_cfg,
+                    model_config.vocab_size,
+                    step + 1,
                 )
+                all_eval_records.extend(new_eval_records)
+                # Persist immediately -- do not wait for the run to finish
+                # all total_steps, since a crash (not just a graceful
+                # SIGINT/SIGTERM) skips the log_metrics()/write_summary()
+                # calls at the bottom of main() entirely, which would
+                # otherwise silently drop every eval result gathered by
+                # this process.
+                log_metrics(run_dir, new_eval_records)
 
             should_checkpoint = (
                 (step + 1) % cfg.checkpoint.save_every_n_steps == 0
@@ -448,7 +480,12 @@ def main() -> None:
         ), "Reloaded baseline checkpoint diverged from the in-memory trained model."
     print("Both checkpoints verified lossless.")
 
-    log_metrics(run_dir, all_eval_records)
+    # Not calling log_metrics(run_dir, all_eval_records) here: each batch of
+    # eval records was already appended to metrics.jsonl as it was computed
+    # (see the loop above), and all_eval_records includes records reloaded
+    # from prior sessions via load_prior_eval_records() -- writing the full
+    # accumulated list again here would duplicate every already-persisted
+    # record.
     table = format_comparison_table(all_eval_records)
     summary = (
         f"# {cfg.run.run_name}\n\n"
