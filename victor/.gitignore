@@ -13,3 +13,8 @@ __pycache__/
 # victor/data/.gitignore for that directory's own large/regenerable
 # artifacts.
 runs/**/checkpoints/
+
+# Word docs (and their transient lock files) are working documents, not
+# source -- bloat history with binary diffs on every save.
+docs/*.docx
+docs/~$*.docx
