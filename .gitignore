@@ -1,0 +1,13 @@
+# This repo (github.com/ArunSaxena200/victor) is meant to track ONLY
+# victor/ (plus this README). The folders below are separate, unrelated
+# projects that happen to live in the same local directory -- ignoring
+# them explicitly stops a broad `git add .` / VS Code "Commit All" from
+# ever sweeping them into this repo again, regardless of whether they
+# contain a nested .git of their own.
+/Ex_Files_Neural_Networks_EssT/
+/Linkedin-Learning-Courses-Downloader/
+/RTO/
+/Reyu/
+/SchoolPython/
+/Testars/
+/manning_tf2_in_action/
